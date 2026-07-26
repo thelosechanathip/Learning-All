@@ -56,3 +56,57 @@ cd apps/mobile/android
 ```bash
 ./gradlew.bat tasks --no-daemon
 ```
+
+# วิธีเปลี่ยนจาก npm มา pnpm ถ้าไม่ใช่ pnpm ก็ไม่ต้องทำ
+## ลบ Dependencies ของ npm ทั้งหมด
+```bash
+rm -rf apps/mobile/node_modules
+rm -f apps/mobile/package-lock.json
+```
+
+## สร้าง pnpm-workspace.yaml
+```bash
+cat > pnpm-workspace.yaml <<'EOF'
+packages:
+  - "apps/*"
+  - "packages/*"
+EOF
+```
+
+## สร้าง package.json ที่ Root
+```bash
+cat > package.json <<'EOF'
+{
+  "name": "tanoviq-pos-cafe",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.34.5",
+  "scripts": {
+    "mobile:start": "pnpm --dir apps/mobile start",
+    "mobile:android": "pnpm --dir apps/mobile android",
+    "mobile:test": "pnpm --dir apps/mobile test",
+    "mobile:lint": "pnpm --dir apps/mobile lint"
+  }
+}
+EOF
+```
+
+## ติดตั้ง Dependencies ด้วย pnpm ที่ Root
+```bash
+pnpm i
+```
+
+## ตรวจสอบ React Native หลังเปลี่ยนเป็น pnpm
+```bash
+pnpm --dir apps/mobile exec react-native --version
+```
+
+## ตรวจสอบความถูกต้องของ React Native Dependency
+```bash
+node -p "require('./apps/mobile/package.json').dependencies['react-native']"
+```
+
+## ทดสอบ TypeScript และ EsLint ของ Project
+```bash
+pnpm mobile:lint
+```
