@@ -3,3 +3,9 @@
 ```powershell
 Get-Location
 ```
+**ตัวอย่างผลลัพธ์**
+```powershell
+Path
+----
+D:\Project\Fullstack
+```
